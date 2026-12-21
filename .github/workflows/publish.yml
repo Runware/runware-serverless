@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write   # Trusted publishing, no API token needed
 
 jobs:
   build-and-test:
@@ -62,15 +61,20 @@ jobs:
   publish-pypi:
     needs: build-and-test
     runs-on: ubuntu-latest
+    permissions:
+      # Only the publishing jobs can mint the PyPI trusted-publishing token, so the
+      # build job, which installs dependencies and runs the tests, never can.
+      id-token: write
     environment:
       name: pypi
       url: https://pypi.org/p/runware-serverless
     steps:
-      - uses: actions/download-artifact@v4
+      # Pinned to commits, since this job holds the token.
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: dist
           path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
 
   github-release:
     # After PyPI, never before: a release announcing a version that failed to
